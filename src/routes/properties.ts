@@ -1,6 +1,7 @@
 import { t } from 'elysia';
 import { Property } from '../models/property';
 import { all, get, run } from '../db/duckdb';
+import { publish } from '../queue/rabbit';
 
 // Helper to map DB row to Property
 const mapRow = (r: any): Property => ({
@@ -23,13 +24,27 @@ export const propertiesRoutes = (app: any) => {
   });
 
   app.post('/v1/properties', async ({ body }) => {
+    const required = ['tenant_id','address','sector','type','price'];
+    for (const f of required) if (body[f] === undefined || body[f] === null) return { status: 400, message: `Missing field ${f}` };
+    if (!body.coordinates || body.coordinates.lat == null || body.coordinates.lng == null) return { status: 400, message: 'Missing coordinates.lat/lng' };
     const now = new Date();
     const id = crypto.randomUUID();
     await run(`INSERT INTO properties (id, tenant_id, address, sector, type, price, lat, lng, deleted_at, created_at, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`, [
-      id, body.tenant_id, body.address, body.sector, body.type, body.price, body.coordinates?.lat, body.coordinates?.lng, now.toISOString(), now.toISOString()
+      id, body.tenant_id, body.address, body.sector, body.type, body.price, body.coordinates.lat, body.coordinates.lng, now.toISOString(), now.toISOString()
     ]);
-    return mapRow({ ...body, id, lat: body.coordinates?.lat, lng: body.coordinates?.lng, deleted_at: null, created_at: now, updated_at: now });
+  // publish event
+  try { await publish('properties', 'properties.created', { id, tenant_id: body.tenant_id }); } catch (e) { console.warn('publish failed', e); }
+    console.log('Inserted property:', { 
+      ...body, 
+      id, 
+      lat: body.coordinates.lat, 
+      lng: body.coordinates.lng, 
+      deleted_at: null, 
+      created_at: now, 
+      updated_at: now 
+    });
+    return mapRow({ ...body, id, lat: body.coordinates.lat, lng: body.coordinates.lng, deleted_at: null, created_at: now, updated_at: now });
   });
 
   app.get('/v1/properties/:id', async ({ params }) => {
