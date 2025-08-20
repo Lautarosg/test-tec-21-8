@@ -1,27 +1,9 @@
-# Backend Challenge – Senior Level
 
-> **Objetivo**: Evaluar la capacidad de un perfil **Senior Backend** para diseñar, implementar y mantener una API robusta, escalable y segura para gestión catastral/inmobiliaria.  
-> El challenge busca validar arquitectura, rendimiento, seguridad, mantenibilidad y criterio técnico.
-
----
-
-## 📌 Alcance y expectativas
-
-- El **Bonus** es opcional, solo para destacar.  
-- La solución debe funcionar **localmente con Docker Compose** (API, DB, cache, queue).  
-- **No es obligatorio** el deploy en free tier, pero si lo hacés, linkealo en el README como extra.
-
----
-
-## 🧩 Stack requerido
-
-- **Node.js + TypeScript** — Framework a elección (**Express** o **NestJS**, justificar).
-- **PostgreSQL 14+ con PostGIS**.
-- **TypeORM** con migraciones `up`/`down`.
-- **Redis** (cache + locks).
-- **Cola**: RabbitMQ o SQS (simulable localmente).
+- **bun**
+- **duckdb**..
+- **Cola**: zeroMQ
 - **JWT + Refresh tokens** (rotación).
-- **Tests**: Jest + SuperTest.
+- **Tests**: bun test runner + SuperTest.
 - **Docker Compose** para levantar todo.
 
 ---
@@ -67,25 +49,6 @@
 - Idempotency-Key por import.
 
 ---
-
-## **Bonus Requirements** ⭐
-
-- **DLQ + backoff/reintentos** para jobs fallidos.
-- Observabilidad avanzada:
-  - Logs JSON.
-  - `/metrics` (Prometheus) + trazas (OpenTelemetry).
-  - `Correlation-ID` por request.
-- Auditoría de cambios críticos (quién, cuándo, qué).
-- Analytics:
-  - Distribución por sector/tipo.
-  - Evolución mensual p50/p90.
-  - Sectores con mayor valorización YoY.
-- ADRs breves para framework, paginación, cache, índices.
-- Diagramas C4 nivel 2 + sequence del import.
-- Deploy público (Render/Railway/Fly.io/Neon o similar).
-
----
-
 ## 📂 Entregables
 
 - Código + `docker-compose.yml` (API, Postgres, Redis, queue).
@@ -97,29 +60,3 @@
   - Estrategia de invalidación de cache.
   - Cómo validar performance (incluyendo métricas obtenidas).
   - Checklist OWASP aplicado.
-
----
-
-## 📊 Rúbrica de evaluación
-
-Cada ítem se puntúa 0–3 (0: ausente, 1: básico, 2: correcto, 3: excelente).  
-**Aprobación Senior**: ≥ 18/24 y sin rojos en **Seguridad** ni **Rendimiento**.
-
-| Criterio | Puntos |
-|----------|--------|
-| **Arquitectura & Documentación** | 0–3 |
-| **Modelo de datos & SQL/índices** | 0–3 |
-| **Rendimiento & Cache (SLOs)** | 0–3 |
-| **Concurrencia & Idempotencia** | 0–3 |
-| **Seguridad & Multi-tenant** | 0–3 |
-| **Calidad de código & Tests** | 0–3 |
-| **DX (Swagger, scripts, setup)** | 0–3 |
-| **Bonus entregados** | 0–3 |
-
----
-
-## 📌 Notas finales
-- Se prioriza código claro, mantenible y documentado sobre “features extra” incompletas.
-- Valoramos decisiones explícitas y trade-offs razonados en el README.
-- **Core** completo y funcionando con Docker = Challenge evaluable.  
-- **Bonus** eleva la puntuación y permite destacarse.
