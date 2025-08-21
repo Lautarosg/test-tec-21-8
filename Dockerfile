@@ -1,11 +1,11 @@
 # Use the official Bun image
-FROM jarredsumner/bun:latest
+FROM oven/bun:latest
 
 # Set the working directory
 WORKDIR /app
 
 # Copy package.json and bun.lockb
-COPY package.json bun.lockb ./
+COPY package.json bun.lock ./
 
 # Install dependencies
 RUN bun install
